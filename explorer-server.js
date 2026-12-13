@@ -246,6 +246,11 @@ function extractMinerInfo(block) {
     }
   }
 
+  // Known public pool coinbase payout addresses
+  if (payoutAddress === "B5wEUPPJ9Hut2JwD8v7qQAgiXwyMjz5CeA") {
+    return { name: "TheSatoshiPool", isPool: true, address: payoutAddress, tag: "TheSatoshiPool" };
+  }
+
   for (const pool of KNOWN_POOLS) {
     if (pool.match.test(coinbaseAscii)) {
       return { name: pool.name, isPool: true, address: payoutAddress, tag: coinbaseAscii.slice(0, 64) };
@@ -529,12 +534,19 @@ async function getAddressDetail(address) {
 /* =========================================================
    HTTP SERVER ROUTER
    ========================================================= */
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Headers": "*",
+  "Access-Control-Allow-Private-Network": "true",
+  "Cache-Control": "no-store"
+};
+
 function sendJson(res, status, data) {
   const body = JSON.stringify(data);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Cache-Control": "no-store"
+    ...CORS_HEADERS
   });
   res.end(body);
 }
@@ -562,6 +574,10 @@ function serveStatic(reqPath, res) {
 
 const server = http.createServer(async (req, res) => {
   try {
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, CORS_HEADERS);
+      return res.end();
+    }
     const parsedUrl = new URL(req.url, `http://localhost:${PORT}`);
     const pathname = parsedUrl.pathname;
 
