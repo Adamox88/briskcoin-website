@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline';">
+<title>Briskcoin (BKC) Offline Key Recovery Tool (Komodo Wallet)</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #19222c;
+    --border: #2a3746;
+    --text: #e7eef6;
+    --muted: #8fa2b7;
+    --accent: #3b82f6;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; font-size: 24px; }
+  h2 { margin: 0 0 10px; font-size: 18px; }
+  .badge-offline {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    background: var(--green-bg); color: var(--green); border: 1px solid var(--green);
+    font-size: 12px; font-weight: 600; margin-bottom: 16px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-bottom: 18px;
+  }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+  textarea, input[type="text"], input[type="password"] {
+    width: 100%; background: #0b1015; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-family: Consolas, monospace; font-size: 14px;
+    margin-bottom: 12px;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .row > div { flex: 1; min-width: 240px; }
+  button {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 10px 18px; font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.1); }
+  button.danger { background: #7f1d1d; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .match-box {
+    border: 2px solid var(--green); background: var(--green-bg);
+    border-radius: 12px; padding: 18px; margin-bottom: 18px;
+  }
+  .warn-box {
+    border: 1px solid var(--amber); background: rgba(245, 158, 11, 0.1);
+    border-radius: 10px; padding: 14px; margin-bottom: 16px; font-size: 13px;
+  }
+  .code-block {
+    background: #0a0e13; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-family: Consolas, monospace; font-size: 13px;
+    word-break: break-all; margin: 8px 0;
+  }
+  .copy-btn {
+    padding: 4px 10px; font-size: 12px; margin-top: 4px; background: #263445;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); font-family: Consolas, monospace; vertical-align: middle; }
+  th { font-family: "Segoe UI", sans-serif; color: var(--muted); }
+  tr.hit { background: var(--green-bg); }
+  .mono { font-family: Consolas, monospace; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Briskcoin (BKC) Offline Key Recovery Tool (Komodo Wallet)</h1>
+  <div class="badge-offline">100% OFFLINE · STRICT CSP NETWORK BLOCK · ZERO EXTERNAL SCRIPTS</div>
+
+  <div class="warn-box">
+    <strong>Security Notice:</strong> This single HTML file runs 100% locally in your browser and sends nothing over the network (strict CSP <code>default-src 'none'</code> blocks all network requests). For maximum safety, <strong>disconnect from the internet</strong> before typing your seed phrase, and click <em>Clear Data</em> + close this tab when finished! Never share your seed phrase or private key with anyone.
+  </div>
+
+  <div class="card">
+    <label for="seed">Komodo Wallet Seed Phrase (12 or 24 words, space-separated):</label>
+    <textarea id="seed" placeholder="enter your 12 or 24 words here..." autocomplete="off" spellcheck="false"></textarea>
+
+    <div class="row">
+      <div>
+        <label for="target">Target Public Briskcoin (BKC) Address (optional):</label>
+        <input type="text" id="target" value="" placeholder="e.g. B... (leave blank to list all derived addresses)" autocomplete="off" spellcheck="false">
+      </div>
+      <div>
+        <label for="passphrase">BIP39 Passphrase / 25th Word (optional — leave blank if unused):</label>
+        <input type="password" id="passphrase" value="" autocomplete="off">
+      </div>
+    </div>
+
+    <p class="hint">Checks both Komodo <strong>Iguana (Legacy)</strong> mode and <strong>HD (BIP39 + BIP44 m/44'/1918')</strong> derivation paths. Generates ready-to-use <code>importdescriptors</code> commands with BIP380 checksums for Briskcoin Core.</p>
+
+    <div class="row" style="justify-content: flex-start;">
+      <button id="btnRun">Derive Keys (Offline)</button>
+      <button id="btnClear" class="danger">Clear Data</button>
+    </div>
+  </div>
+
+  <div id="matchArea" class="hidden"></div>
+
+  <div id="resultsCard" class="card hidden">
+    <h2>Derived Briskcoin Addresses &amp; WIF Private Keys</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Mode / Path</th>
+            <th>Briskcoin Address (B...)</th>
+            <th>WIF Private Key</th>
+            <th>Console Command</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>How to Import into Briskcoin Core v2.0.0</h2>
+    <p class="hint" style="color: var(--text);">
+      1. If Briskcoin Core has 0 peers, create a <code>briskcoin.conf</code> file in your data directory with an active node IP and restart:
+    </p>
+    <div class="code-block">addnode=NODE_IP:8553<br>listen=1</div>
+    <p class="hint" style="color: var(--text); margin-top: 12px;">
+      2. Wait until Briskcoin Core finishes syncing to 100%, then open <strong>Window → Console</strong> and paste your <code>importdescriptors</code> command from above.<br>
+      3. Wait for the rescan to reach 100%, and your BKC balance will appear. Back up your <code>wallet.dat</code> afterwards (<strong>File → Backup Wallet...</strong>).
+    </p>
+  </div>
+</div>
+
+<script>
+// === Pure JS Offline Crypto: secp256k1, RIPEMD-160, Base58Check, BIP32, BIP39, Komodo Iguana, BIP380 ===
+
+const SECP_P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn;
+const SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n;
+const SECP_GX = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n;
+const SECP_GY = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n;
+
+function mod(a, b) { const r = a % b; return r >= 0n ? r : r + b; }
+
+function modInv(a, m) {
+  let lm = 1n, hm = 0n, low = mod(a, m), high = m;
+  while (low > 1n) {
+    const r = high / low;
+    const nm = hm - lm * r;
+    const nw = high - low * r;
+    hm = lm; high = low; lm = nm; low = nw;
+  }
+  return mod(lm, m);
+}
+
+function pointAdd(p1, p2) {
+  if (!p1) return p2;
+  if (!p2) return p1;
+  const [x1, y1] = p1, [x2, y2] = p2;
+  if (x1 === x2 && y1 !== y2) return null;
+  let lam;
+  if (x1 === x2 && y1 === y2) {
+    lam = mod(3n * x1 * x1 * modInv(2n * y1, SECP_P), SECP_P);
+  } else {
+    lam = mod((y2 - y1) * modInv(x2 - x1, SECP_P), SECP_P);
+  }
+  const x3 = mod(lam * lam - x1 - x2, SECP_P);
+  const y3 = mod(lam * (x1 - x3) - y1, SECP_P);
+  return [x3, y3];
+}
+
+function pointMul(k) {
+  let res = null, addend = [SECP_GX, SECP_GY];
+  let n = mod(k, SECP_N);
+  while (n > 0n) {
+    if (n & 1n) res = pointAdd(res, addend);
+    addend = pointAdd(addend, addend);
+    n >>= 1n;
+  }
+  return res;
+}
+
+function bytesToBigInt(bytes) {
+  let hex = '';
+  for (const b of bytes) hex += b.toString(16).padStart(2, '0');
+  return BigInt('0x' + (hex || '0'));
+}
+
+function bigIntToBytes32(n) {
+  const hex = n.toString(16).padStart(64, '0');
+  const out = new Uint8Array(32);
+  for (let i = 0; i < 32; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+function privToPub(privBytes, compressed = true) {
+  const k = bytesToBigInt(privBytes);
+  if (k <= 0n || k >= SECP_N) throw new Error('Invalid private key scalar');
+  const [x, y] = pointMul(k);
+  const xb = bigIntToBytes32(x);
+  if (compressed) {
+    const out = new Uint8Array(33);
+    out[0] = (y & 1n) === 0n ? 0x02 : 0x03;
+    out.set(xb, 1);
+    return out;
+  } else {
+    const out = new Uint8Array(65);
+    out[0] = 0x04;
+    out.set(xb, 1);
+    out.set(bigIntToBytes32(y), 33);
+    return out;
+  }
+}
+
+function concatBytes(...arrs) {
+  const total = arrs.reduce((s, a) => s + a.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const a of arrs) { out.set(a, off); off += a.length; }
+  return out;
+}
+
+function ripemd160(msg) {
+  const rl = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15, 7,4,13,1,10,6,15,3,12,0,9,5,2,14,11,8, 3,10,14,4,9,15,8,1,2,7,0,6,13,11,5,12, 1,9,11,10,0,8,12,4,13,3,7,15,14,5,6,2, 4,0,5,9,7,12,2,10,14,1,3,8,11,6,15,13];
+  const rr = [5,14,7,0,9,2,11,4,13,6,15,8,1,10,3,12, 6,11,3,7,0,13,5,10,14,15,8,12,4,9,1,2, 15,5,1,3,7,14,6,9,11,8,12,2,10,0,4,13, 8,6,4,1,3,11,15,0,5,12,2,13,9,7,10,14, 12,15,10,4,1,5,8,7,6,2,13,14,0,3,9,11];
+  const sl = [11,14,15,12,5,8,7,9,11,13,14,15,6,7,9,8, 7,6,8,13,11,9,7,15,7,12,15,9,11,7,13,12, 11,13,6,7,14,9,13,15,14,8,13,6,5,12,7,5, 11,12,14,15,14,15,9,8,9,14,5,6,8,6,5,12, 9,15,5,11,6,8,13,12,5,12,13,14,11,8,5,6];
+  const sr = [8,9,9,11,13,15,15,5,7,7,8,11,14,14,12,6, 9,13,15,7,12,8,9,11,7,7,12,7,6,15,13,11, 9,7,15,11,8,6,6,14,12,13,5,14,13,13,7,5, 15,5,8,11,14,14,6,14,6,9,12,9,12,5,15,8, 8,5,12,9,12,5,14,6,8,13,6,5,15,13,11,11];
+  const kl = [0x00000000, 0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xA953FD4E];
+  const kr = [0x50A28BE6, 0x5C4DD124, 0x6D703EF3, 0x7A6D76E9, 0x00000000];
+  const rotl = (x, n) => ((x << n) | (x >>> (32 - n))) >>> 0;
+  const f = (j, x, y, z) => j < 16 ? (x ^ y ^ z) : j < 32 ? ((x & y) | (~x & z)) : j < 48 ? ((x | ~y) ^ z) : j < 64 ? ((x & z) | (y & ~z)) : (x ^ (y | ~z));
+
+  const len = msg.length;
+  const padLen = ((55 - (len % 64)) + 64) % 64;
+  const buf = new Uint8Array(len + 1 + padLen + 8);
+  buf.set(msg, 0);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(buf.length - 8, (len * 8) >>> 0, true);
+  dv.setUint32(buf.length - 4, Math.floor((len * 8) / 0x100000000), true);
+
+  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+  const X = new Uint32Array(16);
+
+  for (let off = 0; off < buf.length; off += 64) {
+    for (let i = 0; i < 16; i++) X[i] = dv.getUint32(off + i * 4, true);
+    let al = h0, bl = h1, cl = h2, dl = h3, el = h4;
+    let ar = h0, br = h1, cr = h2, dr = h3, er = h4;
+    for (let j = 0; j < 80; j++) {
+      const rnd = (j / 16) | 0;
+      let tl = (rotl((al + f(j, bl, cl, dl) + X[rl[j]] + kl[rnd]) >>> 0, sl[j]) + el) >>> 0;
+      al = el; el = dl; dl = rotl(cl, 10); cl = bl; bl = tl;
+      let tr = (rotl((ar + f(79 - j, br, cr, dr) + X[rr[j]] + kr[rnd]) >>> 0, sr[j]) + er) >>> 0;
+      ar = er; er = dr; dr = rotl(cr, 10); cr = br; br = tr;
+    }
+    const t = (h1 + cl + dr) >>> 0;
+    h1 = (h2 + dl + er) >>> 0;
+    h2 = (h3 + el + ar) >>> 0;
+    h3 = (h4 + al + br) >>> 0;
+    h4 = (h0 + bl + cr) >>> 0;
+    h0 = t;
+  }
+  const out = new Uint8Array(20);
+  const odv = new DataView(out.buffer);
+  odv.setUint32(0, h0, true); odv.setUint32(4, h1, true);
+  odv.setUint32(8, h2, true); odv.setUint32(12, h3, true); odv.setUint32(16, h4, true);
+  return out;
+}
+
+async function sha256(bytes) {
+  const dig = await crypto.subtle.digest('SHA-256', bytes);
+  return new Uint8Array(dig);
+}
+
+async function hash160(bytes) {
+  return ripemd160(await sha256(bytes));
+}
+
+async function hmacSha512(keyBytes, dataBytes) {
+  const k = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, dataBytes);
+  return new Uint8Array(sig);
+}
+
+async function pbkdf2Sha512(passwordBytes, saltBytes, iterations, lengthBytes) {
+  const k = await crypto.subtle.importKey('raw', passwordBytes, 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: saltBytes, iterations }, k, lengthBytes * 8);
+  return new Uint8Array(bits);
+}
+
+const B58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function base58Encode(bytes) {
+  let n = bytesToBigInt(bytes);
+  let str = '';
+  while (n > 0n) {
+    str = B58_ALPHABET[Number(n % 58n)] + str;
+    n /= 58n;
+  }
+  for (let i = 0; i < bytes.length && bytes[i] === 0; i++) str = '1' + str;
+  return str;
+}
+
+async function base58Check(versionByte, payload) {
+  const data = concatBytes(new Uint8Array([versionByte]), payload);
+  const chk = (await sha256(await sha256(data))).slice(0, 4);
+  return base58Encode(concatBytes(data, chk));
+}
+
+const BKC_PUBTYPE = 25;   // 0x19 -> 'B...'
+const BKC_WIFTYPE = 153;  // 0x99
+
+async function privToBkcInfo(privBytes, compressed = true) {
+  const pub = privToPub(privBytes, compressed);
+  const h160 = await hash160(pub);
+  const addr = await base58Check(BKC_PUBTYPE, h160);
+  const wifPayload = compressed ? concatBytes(privBytes, new Uint8Array([0x01])) : privBytes;
+  const wif = await base58Check(BKC_WIFTYPE, wifPayload);
+  return { addr, wif };
+}
+
+async function deriveIguana(seedStr) {
+  const bytes = new TextEncoder().encode(seedStr);
+  const h = await sha256(bytes);
+  const clamped = new Uint8Array(h);
+  clamped[0] &= 248;
+  clamped[31] &= 127;
+  clamped[31] |= 64;
+  return { clamped, raw: h };
+}
+
+async function bip39ToSeed(mnemonic, passphrase = '') {
+  const m = new TextEncoder().encode(mnemonic.normalize('NFKD'));
+  const s = new TextEncoder().encode(('mnemonic' + passphrase).normalize('NFKD'));
+  return pbkdf2Sha512(m, s, 2048, 64);
+}
+
+async function bip32Master(seed64) {
+  const I = await hmacSha512(new TextEncoder().encode('Bitcoin seed'), seed64);
+  return { key: I.slice(0, 32), chain: I.slice(32, 64) };
+}
+
+async function bip32Child(node, index) {
+  const hardened = index >= 0x80000000;
+  const idxBytes = new Uint8Array(4);
+  new DataView(idxBytes.buffer).setUint32(0, index >>> 0, false);
+  const data = hardened
+    ? concatBytes(new Uint8Array([0]), node.key, idxBytes)
+    : concatBytes(privToPub(node.key, true), idxBytes);
+  const I = await hmacSha512(node.chain, data);
+  const il = bytesToBigInt(I.slice(0, 32));
+  const parentK = bytesToBigInt(node.key);
+  const childK = mod(il + parentK, SECP_N);
+  return { key: bigIntToBytes32(childK), chain: I.slice(32, 64) };
+}
+
+async function derivePath(master, pathStr) {
+  const parts = pathStr.replace(/^m\/?/, '').split('/').filter(Boolean);
+  let cur = master;
+  for (const p of parts) {
+    const h = p.endsWith("'") || p.endsWith('h');
+    const num = parseInt(h ? p.slice(0, -1) : p, 10);
+    cur = await bip32Child(cur, h ? (num + 0x80000000) : num);
+  }
+  return cur;
+}
+
+const DESC_INPUT_CHARSET = "0123456789()[],'/*abcdefgh@:$%{}IJKLMNOPQRSTUVWXYZ&+-.;<=>?!^_|~ijklmnopqrstuvwxyzABCDEFGH`#\"\\ ";
+const DESC_CHECKSUM_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+function descPolymod(c, val) {
+  const c0 = c >> 35n;
+  c = ((c & 0x7ffffffffn) << 5n) ^ BigInt(val);
+  if (c0 & 1n) c ^= 0xf5dee51989n;
+  if (c0 & 2n) c ^= 0xa9fdca3312n;
+  if (c0 & 4n) c ^= 0x1bab10e32dn;
+  if (c0 & 8n) c ^= 0x3706b1677an;
+  if (c0 & 16n) c ^= 0x644d626ffdn;
+  return c;
+}
+function addDescriptorChecksum(desc) {
+  let c = 1n, cls = 0, clscount = 0;
+  for (const ch of desc) {
+    const pos = DESC_INPUT_CHARSET.indexOf(ch);
+    if (pos === -1) throw new Error('Invalid character in descriptor: ' + ch);
+    c = descPolymod(c, pos & 31);
+    cls = cls * 3 + (pos >> 5);
+    if (++clscount === 3) {
+      c = descPolymod(c, cls);
+      cls = 0; clscount = 0;
+    }
+  }
+  if (clscount > 0) c = descPolymod(c, cls);
+  for (let j = 0; j < 8; j++) c = descPolymod(c, 0);
+  c ^= 1n;
+  let chk = '';
+  for (let j = 0; j < 8; j++) chk += DESC_CHECKSUM_CHARSET[Number((c >> BigInt(5 * (7 - j))) & 31n)];
+  return desc + '#' + chk;
+}
+
+function buildImportCmd(wif) {
+  const descWithChk = addDescriptorChecksum(`pkh(${wif})`);
+  return `importdescriptors '[{"desc":"${descWithChk}","timestamp":0}]'`;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function makeCopyBtn(text, label = 'Copy') {
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = label;
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = label, 1500); }
+    catch { prompt('Copy from here (Ctrl+C):', text); }
+  };
+  return btn;
+}
+
+async function runDerivation() {
+  const rawSeed = document.getElementById('seed').value.trim().replace(/\s+/g, ' ');
+  const target = document.getElementById('target').value.trim();
+  const passphrase = document.getElementById('passphrase').value;
+  if (!rawSeed) { alert('Please enter your seed phrase first!'); return; }
+
+  const rows = [];
+
+  const ig = await deriveIguana(rawSeed);
+  rows.push({ label: 'Komodo Iguana (Legacy, compressed)', ...(await privToBkcInfo(ig.clamped, true)) });
+  rows.push({ label: 'Komodo Iguana (Legacy, uncompressed)', ...(await privToBkcInfo(ig.clamped, false)) });
+  rows.push({ label: 'SHA256(seed) raw (fallback)', ...(await privToBkcInfo(ig.raw, true)) });
+
+  const seed64 = await bip39ToSeed(rawSeed, passphrase);
+  const master = await bip32Master(seed64);
+
+  const hdBranches = [
+    { prefix: "m/44'/1918'/0'/0", count: 20, tag: 'Komodo HD BKC (receive)' },
+    { prefix: "m/44'/1918'/0'/1", count: 10, tag: 'Komodo HD BKC (change)' },
+    { prefix: "m/44'/141'/0'/0",  count: 5,  tag: 'Komodo HD KMD-path' },
+    { prefix: "m/44'/0'/0'/0",    count: 5,  tag: 'BIP44 BTC-path' },
+  ];
+
+  for (const br of hdBranches) {
+    const branchNode = await derivePath(master, br.prefix);
+    for (let i = 0; i < br.count; i++) {
+      const child = await bip32Child(branchNode, i);
+      const info = await privToBkcInfo(child.key, true);
+      rows.push({ label: `${br.tag} ${br.prefix}/${i}`, ...info });
+    }
+  }
+
+  const match = target ? rows.find(r => r.addr === target) : null;
+  const matchArea = document.getElementById('matchArea');
+  matchArea.innerHTML = '';
+
+  if (target) {
+    matchArea.classList.remove('hidden');
+    if (match) {
+      const importCmd = buildImportCmd(match.wif);
+      const checkCmd = `getdescriptorinfo "pkh(${match.wif})"`;
+
+      const box = document.createElement('div');
+      box.className = 'match-box';
+      box.innerHTML = `
+        <h2 style="margin:0 0 8px; color: var(--green);">MATCH FOUND! Your Briskcoin key is ready!</h2>
+        <p style="margin:4px 0;"><strong>Mode / Path:</strong> <span class="mono">${escapeHtml(match.label)}</span></p>
+        <p style="margin:4px 0;"><strong>Address:</strong> <span class="mono">${escapeHtml(match.addr)}</span></p>
+        <p style="margin:4px 0;"><strong>WIF Private Key:</strong> <span class="mono">${escapeHtml(match.wif)}</span></p>
+        <hr style="border-color: var(--border); margin: 14px 0;">
+        <p style="margin:4px 0; font-weight:600;">1-step command for Briskcoin Core Console (Window → Console):</p>
+      `;
+      const cb1 = document.createElement('div');
+      cb1.className = 'code-block';
+      cb1.textContent = importCmd;
+      box.appendChild(cb1);
+      box.appendChild(makeCopyBtn(importCmd, 'Copy Command'));
+
+      const p2 = document.createElement('p');
+      p2.className = 'hint';
+      p2.style.marginTop = '12px';
+      p2.textContent = 'Verification command (optional):';
+      box.appendChild(p2);
+      const cb2 = document.createElement('div');
+      cb2.className = 'code-block';
+      cb2.textContent = checkCmd;
+      box.appendChild(cb2);
+      box.appendChild(makeCopyBtn(checkCmd, 'Copy Check Command'));
+
+      matchArea.appendChild(box);
+    } else {
+      const box = document.createElement('div');
+      box.className = 'warn-box';
+      box.innerHTML = `<strong>No exact match found for:</strong> <span class="mono">${escapeHtml(target)}</span><br>Double-check your seed phrase spelling/order (lowercase English words separated by single spaces) and whether you used a BIP39 passphrase. All derived addresses are listed below.`;
+      matchArea.appendChild(box);
+    }
+  } else {
+    matchArea.classList.add('hidden');
+  }
+
+  const tbody = document.getElementById('resultsBody');
+  tbody.innerHTML = '';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    if (target && r.addr === target) tr.className = 'hit';
+    const td1 = document.createElement('td'); td1.textContent = r.label;
+    const td2 = document.createElement('td'); td2.textContent = r.addr;
+    const td3 = document.createElement('td'); td3.textContent = r.wif;
+    const td4 = document.createElement('td'); td4.appendChild(makeCopyBtn(buildImportCmd(r.wif), 'Import Cmd'));
+    tr.append(td1, td2, td3, td4);
+    tbody.appendChild(tr);
+  }
+  document.getElementById('resultsCard').classList.remove('hidden');
+}
+
+document.getElementById('btnRun').addEventListener('click', () => {
+  runDerivation().catch(e => alert('Error: ' + e.message));
+});
+
+document.getElementById('btnClear').addEventListener('click', () => {
+  document.getElementById('seed').value = '';
+  document.getElementById('passphrase').value = '';
+  document.getElementById('matchArea').innerHTML = '';
+  document.getElementById('matchArea').classList.add('hidden');
+  document.getElementById('resultsBody').innerHTML = '';
+  document.getElementById('resultsCard').classList.add('hidden');
+});
+</script>
+</body>
+</html>

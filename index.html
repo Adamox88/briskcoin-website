@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Briskcoin (BKC) — BKC 2.0 merged with BTC 28.0</title>
+  <meta name="description" content="Briskcoin (BKC) — Fast SHA-256d Proof-of-Work cryptocurrency built on Bitcoin Core 28.0 with 30-second blocks, SegWit, Taproot, and community-led development." />
+  <link rel="icon" type="image/png" href="assets/briskcoin-logo.png?v=2" />
+  <link rel="shortcut icon" href="favicon.ico?v=2" />
+  <link rel="apple-touch-icon" href="assets/briskcoin-logo.png?v=2" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       TOP NAVIGATION BAR
+       ========================================================= -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="nav-brand" aria-label="Briskcoin Home">
+        <img src="assets/briskcoin-logo.png" alt="Briskcoin Logo" class="nav-logo" />
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#briskcoin">BRISKCOIN (BKC)</a></li>
+        <li><a href="#technology">TECHNOLOGY</a></li>
+        <li><a href="#download">DOWNLOAD</a></li>
+        <li><a href="#buy">BUY BKC</a></li>
+        <li><a href="#team">TEAM</a></li>
+        <li><a href="#roadmap">ROADMAP</a></li>
+        <li><a href="#features">FEATURES</a></li>
+        <li><a href="#partner">PARTNER</a></li>
+      </ul>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle Menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       HERO SECTION (Exact Match to Original Briskcoin Portal)
+       ========================================================= -->
+  <section class="hero" id="top">
+    <canvas id="constellation-canvas" aria-hidden="true"></canvas>
+
+    <!-- Pulsing BTC + BKC Coins (Wireframe -> Original Colors on Flash) -->
+    <div class="hero-watermarks" aria-hidden="true">
+      <svg viewBox="0 0 240 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="btcGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffb340" />
+            <stop offset="60%" stop-color="#f7931a" />
+            <stop offset="100%" stop-color="#d97706" />
+          </radialGradient>
+          <clipPath id="bkcCoinClip">
+            <circle cx="0" cy="0" r="80" />
+          </clipPath>
+        </defs>
+
+        <!-- Upper Tilted Bitcoin Coin -->
+        <g transform="translate(126 105) rotate(-14)">
+          <!-- Always-visible faint wireframe -->
+          <g class="coin-outline">
+            <circle cx="0" cy="0" r="80" stroke="#7fb3ff" stroke-width="2.2" />
+            <circle cx="0" cy="0" r="68" stroke="#7fb3ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.7" />
+            <text x="0" y="25" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="76" fill="none" stroke="#7fb3ff" stroke-width="2.2">₿</text>
+          </g>
+          <!-- Original Bitcoin Orange Coin (flashes in) -->
+          <g class="coin-color coin-color--btc">
+            <circle cx="0" cy="0" r="80" fill="url(#btcGrad)" />
+            <circle cx="0" cy="0" r="71" stroke="rgba(255, 255, 255, 0.25)" stroke-width="2" />
+            <text x="0" y="27" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="82" fill="#ffffff">₿</text>
+          </g>
+        </g>
+
+        <!-- Lower Upright Briskcoin Coin -->
+        <g transform="translate(116 246)">
+          <!-- Always-visible faint wireframe -->
+          <g class="coin-outline">
+            <circle cx="0" cy="0" r="80" stroke="#7fb3ff" stroke-width="2.2" />
+            <circle cx="0" cy="0" r="68" stroke="#7fb3ff" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.7" />
+            <text x="0" y="27" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="78" fill="none" stroke="#7fb3ff" stroke-width="2.2">B</text>
+          </g>
+          <!-- Original Briskcoin Blue Logo (flashes in) -->
+          <g class="coin-color coin-color--bkc">
+            <image href="assets/briskcoin-logo.png" x="-80" y="-80" width="160" height="160" clip-path="url(#bkcCoinClip)" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hero-content">
+      <h1 class="hero-title">BRISKCOIN</h1>
+      <p class="hero-subtitle">BKC 2.0 merged with BTC 28.0</p>
+
+      <!-- Top 3x2 Action Buttons -->
+      <div class="icon-grid" aria-label="Briskcoin Resources">
+        <!-- 1. Whitepaper / Docs -->
+        <a href="#briskcoin" class="circle-btn" data-link="whitepaper" data-label="Whitepaper & Docs" data-tooltip="Whitepaper & Docs" aria-label="Whitepaper and Docs">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 9h14l8 8v22a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2Z" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M28 9v8h8" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round" />
+            <line x1="17" y1="22" x2="31" y2="22" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="17" y1="27.5" x2="31" y2="27.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="17" y1="33" x2="26" y2="33" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </a>
+
+        <!-- 2. Block Explorer (3D Blockchain Cubes) -->
+        <a href="#" class="circle-btn" data-link="explorer" data-label="Block Explorer" data-tooltip="Block Explorer" aria-label="Block Explorer">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Top Cube -->
+            <polygon points="24,8 31,12 24,16 17,12" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="17,12 24,16 24,23 17,19" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="31,12 24,16 24,23 31,19" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <!-- Left Cube -->
+            <polygon points="15,20 22,24 15,28 8,24" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="8,24 15,28 15,35 8,31" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="22,24 15,28 15,35 22,31" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <!-- Right Cube -->
+            <polygon points="33,20 40,24 33,28 26,24" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="26,24 33,28 33,35 26,31" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="40,24 33,28 33,35 40,31" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <!-- Bottom Cube -->
+            <polygon points="24,29 31,33 24,37 17,33" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="17,33 24,37 24,42 17,38" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="31,33 24,37 24,42 31,38" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+        </a>
+
+        <!-- 3. Market / CoinCodex (Interlocking CC) -->
+        <a href="#buy" class="circle-btn" data-link="market" data-label="Market & Exchanges" data-tooltip="Market / Exchanges" aria-label="Market and Exchanges">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25.5 16.5a10 10 0 1 0 0 15" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" />
+            <path d="M36 16.5a10 10 0 1 0 0 15" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" />
+          </svg>
+        </a>
+
+        <!-- 4. FAQ / Wallet Recovery (?) -->
+        <a href="recovery.html" class="circle-btn" data-link="faq" data-label="Komodo Wallet Recovery" data-tooltip="Wallet Recovery / FAQ" aria-label="Wallet Recovery and FAQ">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18.2 18.2c0-3.5 2.7-6.2 6.2-6.2 3.4 0 5.9 2.3 5.9 5.5 0 2.5-1.3 4.1-3.5 5.6-1.8 1.2-2.6 2.2-2.6 4.4v1.1" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" />
+            <circle cx="24.2" cy="35.2" r="2.6" fill="#ffffff" />
+          </svg>
+        </a>
+
+        <!-- 5. Mining Pool (Pickaxe + Cave + Gold Nuggets) -->
+        <a href="https://thesatoshipool.cloud" class="circle-btn" data-link="mining" data-label="Mining Pool" data-tooltip="Mining Pool" aria-label="Mining Pool">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Rocky Mine Hill & Cave -->
+            <path d="M18 37L26 16l10 8 4 13H18Z" fill="#2c3547" />
+            <path d="M23 37v-8c0-3.5 2.2-6 5.2-6s5.2 2.5 5.2 6v8H23Z" fill="#111622" />
+            <!-- Gold Nuggets inside Cave -->
+            <polygon points="25,36 27.5,31.5 31,32.5 32.5,36" fill="#facc15" />
+            <polygon points="28.5,36 30.5,33 33.5,36" fill="#eab308" />
+            <circle cx="27" cy="34.5" r="1.4" fill="#fef08a" />
+            <!-- Mining Pickaxe -->
+            <line x1="12" y1="35" x2="22.5" y2="21.5" stroke="#d99b4e" stroke-width="3" stroke-linecap="round" />
+            <path d="M15.5 18.5c3.5-2 7.5-1.5 10.5 1.5l-2 2.4c-2.2-2-4.8-2.4-7.2-1.2l-1.3-2.7Z" fill="#cbd5e1" stroke="#334155" stroke-width="0.9" stroke-linejoin="round" />
+          </svg>
+        </a>
+
+        <!-- 6. Faucet (Tap + BKC Droplet) -->
+        <a href="#" class="circle-btn" data-link="faucet" data-label="Briskcoin Faucet" data-tooltip="Faucet" aria-label="Briskcoin Faucet">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Handle -->
+            <rect x="21" y="10" width="12" height="3.2" rx="1.6" fill="#ffffff" />
+            <rect x="25.4" y="13" width="3.2" height="4.5" fill="#ffffff" />
+            <!-- Main Faucet Body & Spout -->
+            <path d="M36 19.5h-4.5c-1-1.5-2.6-2.3-4.5-2.3s-3.5.8-4.5 2.3H20c-4.2 0-7 2.6-7 6.5v1.8h5.5V26c0-1.1.8-1.8 2-1.8h15.5v-4.7Z" fill="#ffffff" />
+            <!-- Droplet with tiny B -->
+            <path d="M15.8 30.2c0 0-4.2 5-4.2 7.5a4.2 4.2 0 1 0 8.4 0c0-2.5-4.2-7.5-4.2-7.5Z" fill="#ffffff" />
+            <text x="15.8" y="39.8" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="6.4" fill="#4f83f1">B</text>
+          </svg>
+        </a>
+      </div>
+
+      <!-- COMMUNITY Subheading -->
+      <h2 class="hero-section-label">COMMUNITY</h2>
+
+      <!-- Bottom Community Buttons (Discord, BitcoinTalk, USDT, Tip Bot) -->
+      <div class="icon-grid icon-grid--community" aria-label="Briskcoin Community">
+        <!-- 1. Discord -->
+        <a href="https://discord.gg/5gGCsPdYyQ" target="_blank" rel="noopener noreferrer" class="circle-btn circle-btn--discord" data-link="discord" data-label="Briskcoin (BKC) Community" data-tooltip="Discord Community" aria-label="Briskcoin (BKC) Community Discord">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M35.5 15.6a25.6 25.6 0 0 0-6.3-2c-.3.5-.6 1.1-.8 1.6a23.8 23.8 0 0 0-8.8 0c-.2-.5-.5-1.1-.8-1.6a25.5 25.5 0 0 0-6.3 2C8.5 21.6 7.4 27.4 8 33.1a25.8 25.8 0 0 0 7.7 3.9c.6-.9 1.2-1.8 1.7-2.8-.9-.3-1.8-.8-2.6-1.3.2-.2.4-.3.6-.5 5 2.3 10.4 2.3 15.3 0 .2.2.4.3.6.5-.8.5-1.7 1-2.6 1.3.5 1 1.1 1.9 1.7 2.8a25.7 25.7 0 0 0 7.7-3.9c.7-6.6-1.1-12.4-2.6-17.5ZM18.8 29.6c-1.5 0-2.7-1.4-2.7-3s1.2-3 2.7-3 2.7 1.4 2.7 3-1.2 3-2.7 3Zm10.4 0c-1.5 0-2.7-1.4-2.7-3s1.2-3 2.7-3 2.7 1.4 2.7 3-1.2 3-2.7 3Z" fill="#ffffff" />
+          </svg>
+        </a>
+
+        <!-- 2. BitcoinTalk -->
+        <a href="#" class="circle-btn circle-btn--btctalk" data-link="bitcointalk" data-label="BitcoinTalk ANN" data-tooltip="BitcoinTalk" aria-label="BitcoinTalk">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="24" y="34" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="30" fill="#ffffff" style="filter: drop-shadow(0 1px 2px rgba(105,65,0,0.45));">₿</text>
+          </svg>
+        </a>
+
+        <!-- 3. Tether / USDT Pair -->
+        <a href="#buy" class="circle-btn" data-link="usdtPair" data-label="BKC / USDT Market" data-tooltip="BKC / USDT" aria-label="BKC USDT Market">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="12" width="24" height="4.8" rx="1" fill="#ffffff" />
+            <rect x="21.4" y="16" width="5.2" height="20" rx="1" fill="#ffffff" />
+            <ellipse cx="24" cy="23.5" rx="13" ry="3.4" stroke="#ffffff" stroke-width="2.5" fill="none" />
+          </svg>
+        </a>
+
+        <!-- 4. Tip Bot -->
+        <a href="#" class="circle-btn circle-btn--tipbot" data-link="tipbot" data-label="Community Tip Bot" data-tooltip="Tip Bot" aria-label="Tip Bot">
+          <span class="tipbot-label">Tip Bot</span>
+          <svg viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="22" y1="3" x2="22" y2="9" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="22" cy="3" r="2.2" fill="#ffffff" />
+            <rect x="9" y="9" width="26" height="20" rx="5" stroke="#ffffff" stroke-width="2.3" />
+            <line x1="5" y1="16" x2="9" y2="16" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" />
+            <line x1="35" y1="16" x2="39" y2="16" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" />
+            <circle cx="16.5" cy="17.5" r="2.2" fill="#ffffff" />
+            <circle cx="27.5" cy="17.5" r="2.2" fill="#ffffff" />
+            <path d="M17 23.5h10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <a href="#briskcoin" class="hero-scroll" aria-label="Scroll to details">
+      <span>Explore</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </a>
+  </section>
+
+  <!-- =========================================================
+       SECTION 1: BRISKCOIN (BKC) OVERVIEW & SPECIFICATIONS
+       ========================================================= -->
+  <section class="section" id="briskcoin">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Original Mainnet · Community Revival</span>
+        <h2 class="section-title">Briskcoin (BKC)</h2>
+        <p class="section-desc">
+          Briskcoin is an open-source, decentralized SHA-256d Proof-of-Work cryptocurrency built on
+          Bitcoin Core 28.0. Designed for fast 30-second confirmations, low transaction fees, and
+          accessible home &amp; ASIC mining — now actively revived and maintained by the community.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="specs-grid">
+          <div class="spec-row">
+            <span class="spec-label">Coin Name / Ticker</span>
+            <span class="spec-value">Briskcoin (BKC)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Core Codebase</span>
+            <span class="spec-value">Briskcoin Core v2.0.0 (BTC 28.0)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Consensus Algorithm</span>
+            <span class="spec-value">SHA-256d Proof-of-Work</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Target Block Time</span>
+            <span class="spec-value">30 Seconds</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Difficulty Retarget</span>
+            <span class="spec-value">Every 120 Blocks (1 Hour)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Current Block Reward</span>
+            <span class="spec-value">5 BKC (Halving: 2,102,400)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Coinbase Maturity</span>
+            <span class="spec-value">21 Blocks (~10.5 min)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">P2P / RPC Ports</span>
+            <span class="spec-value">8553 / 8552</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Address Formats</span>
+            <span class="spec-value">Legacy (B...) &amp; Bech32 (bc1...)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Genesis Block Date</span>
+            <span class="spec-value">November 15, 2024</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 2: TECHNOLOGY
+       ========================================================= -->
+  <section class="section section--alt" id="technology">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">BKC 2.0 merged with BTC 28.0</span>
+        <h2 class="section-title">Technology</h2>
+        <p class="section-desc">
+          By rebasing Briskcoin 2.0 directly onto Bitcoin Core 28.0, BKC combines battle-tested
+          Bitcoin cryptography and modern node security with rapid 30-second block intervals.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+          <h3>Bitcoin Core 28.0 Engine</h3>
+          <p>
+            Inherits modern CMake build architecture, mempool package relay, RBF improvements,
+            and years of peer-reviewed Bitcoin Core security hardening.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h3>SegWit, Taproot &amp; BIP324</h3>
+          <p>
+            Full support for Native SegWit (<code>bc1...</code>), Taproot Schnorr signatures,
+            and BIP324 v2 encrypted peer-to-peer transport between nodes.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3" />
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+            </svg>
+          </div>
+          <h3>SQLite Descriptor Wallets</h3>
+          <p>
+            Modern output-descriptor wallet storage powered by SQLite, supporting PSBT hardware
+            signing workflows and clean key import via <code>importdescriptors</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: DOWNLOAD & RECOVERY TOOL
+       ========================================================= -->
+  <section class="section" id="download">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Full Node &amp; Wallet Recovery</span>
+        <h2 class="section-title">Download</h2>
+        <p class="section-desc">
+          Run Briskcoin Core v2.0.0 to validate the blockchain yourself, or recover legacy Komodo
+          Wallet BKC balances 100% offline in your browser.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <!-- Core Wallet Card -->
+        <div class="card">
+          <span class="badge badge-active">Core Wallet · v2.0.0</span>
+          <h3>Briskcoin Core (Windows / Linux)</h3>
+          <p>
+            Full validating node with graphical Qt wallet and CLI daemon. Compatible with all
+            existing Briskcoin mainnet blocks and legacy <code>B...</code> / <code>bc1...</code> addresses.
+          </p>
+          <div class="btn-row">
+            <a href="#" class="btn btn-primary" data-link="releaseWin" data-label="Windows x64 Release">Windows x64</a>
+            <a href="#" class="btn btn-outline" data-link="releaseLinux" data-label="Linux Release">Linux</a>
+            <a href="#" class="btn btn-outline" data-link="githubRepo" data-label="GitHub Source Code">GitHub Source</a>
+          </div>
+        </div>
+
+        <!-- Komodo Offline Recovery Card -->
+        <div class="card card-highlight">
+          <span class="badge badge-live">100% Offline Tool</span>
+          <h3>Komodo Wallet BKC Recovery</h3>
+          <p>
+            Had BKC stuck in Komodo Wallet after the original Electrum servers went offline?
+            Derive your exact <code>m/44'/1918'/0'/0/0</code> descriptor offline and import it
+            directly into Briskcoin Core v2.0.0.
+          </p>
+          <div class="btn-row">
+            <a href="recovery.html" class="btn btn-primary" data-link="recoveryTool" data-label="Offline Recovery Tool">Open Recovery Tool</a>
+          </div>
+        </div>
+
+        <!-- Node Config Card -->
+        <div class="card">
+          <span class="badge badge-planned">Node Configuration</span>
+          <h3>Sample <code>briskcoin.conf</code></h3>
+          <p>
+            Add an active mainnet peer to your <code>briskcoin.conf</code> file inside your
+            Briskcoin data directory if automatic DNS seeds are unreachable.
+          </p>
+          <div class="code-box">
+            <button class="copy-btn" type="button" data-copy="conf-snippet">Copy</button>
+<pre id="conf-snippet">server=1
+listen=1
+port=8553
+rpcport=8552
+addnode=NODE_IP:8553</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 4: BUY & MINE BKC
+       ========================================================= -->
+  <section class="section section--alt" id="buy">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Acquire &amp; Mine BKC</span>
+        <h2 class="section-title">Buy &amp; Mine BKC</h2>
+        <p class="section-desc">
+          Briskcoin is 100% Proof-of-Work. You can mine BKC directly today with any SHA-256 ASIC
+          or Bitaxe miner on active community pools while new exchange listings are being restored.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Active Mining Pool -->
+        <div class="card card-highlight">
+          <span class="badge badge-live">Active Pool · 0% Fee</span>
+          <h3>Mine on The Satoshi Pool</h3>
+          <p>
+            Point your SHA-256 ASIC or Bitaxe miner using your Briskcoin Core address
+            (<code>B...</code> or <code>bc1...</code>) as username and <code>x</code> as password.
+            Block rewards mature after just <strong>21 blocks</strong> (~10.5 minutes).
+          </p>
+
+          <div class="stratum-item">
+            <div>
+              <div class="spec-label">PPLNS Stratum (Port 5003)</div>
+              <code>stratum+tcp://stratum.thesatoshipool.cloud:5003</code>
+            </div>
+            <button class="stratum-copy" type="button" data-copy-text="stratum+tcp://stratum.thesatoshipool.cloud:5003">Copy</button>
+          </div>
+
+          <div class="stratum-item">
+            <div>
+              <div class="spec-label">SOLO Stratum (Port 5004)</div>
+              <code>stratum+tcp://stratum.thesatoshipool.cloud:5004</code>
+            </div>
+            <button class="stratum-copy" type="button" data-copy-text="stratum+tcp://stratum.thesatoshipool.cloud:5004">Copy</button>
+          </div>
+
+          <div class="btn-row">
+            <a href="https://thesatoshipool.cloud" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Visit The Satoshi Pool</a>
+          </div>
+        </div>
+
+        <!-- Exchanges & Market Status -->
+        <div class="card">
+          <span class="badge badge-planned">Revival In Progress</span>
+          <h3>Exchanges &amp; OTC Markets</h3>
+          <p>
+            Following the original team's departure, Briskcoin is undergoing a transparent
+            community revival led by its new maintainer. Community members and exchange partners
+            can follow updates through our official channels.
+          </p>
+          <ul class="roadmap-list">
+            <li>No premine re-launch — original Briskcoin mainnet chain preserved.</li>
+            <li>All historical balances remain intact on-chain and recoverable.</li>
+            <li>New exchange and market tracker listings will be linked here once live.</li>
+          </ul>
+          <div class="btn-row">
+            <a href="#" class="btn btn-outline" data-link="discord" data-label="Discord Community">Join Discord</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 5: TEAM (Adamox — New Lead Developer)
+       ========================================================= -->
+  <section class="section" id="team">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Open-Source Maintenance</span>
+        <h2 class="section-title">Team</h2>
+        <p class="section-desc">
+          Briskcoin is an MIT-licensed open-source project kept alive by dedicated builders,
+          miners, and node operators committed to preserving the original BKC blockchain.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card team-card card-highlight">
+          <div class="team-avatar">A</div>
+          <h3>Adamox</h3>
+          <div class="team-role">Lead Developer &amp; Community Revival Maintainer</div>
+          <p>
+            Leading the revival of the original Briskcoin (BKC) network — maintaining the
+            Briskcoin Core repository, official web portal, offline Komodo wallet recovery
+            tooling, and next-generation seed &amp; explorer infrastructure.
+          </p>
+        </div>
+
+        <div class="card team-card">
+          <div class="team-avatar">B</div>
+          <h3>Briskcoin Community</h3>
+          <div class="team-role">Miners, Node Operators &amp; Contributors</div>
+          <p>
+            Decentralized volunteers running full nodes on port <code>8553</code>, securing the
+            chain with SHA-256d hashrate, testing builds, and helping holders recover and secure
+            their BKC wallets.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 6: ROADMAP
+       ========================================================= -->
+  <section class="section section--alt" id="roadmap">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Revival Milestones</span>
+        <h2 class="section-title">Roadmap</h2>
+        <p class="section-desc">
+          A practical, step-by-step roadmap focused on keeping the original Briskcoin mainnet
+          healthy, easy to sync, and accessible to everyone.
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <span class="badge badge-live">Phase 1 · Done</span>
+          <h3>Chain Rescue</h3>
+          <ul class="roadmap-list">
+            <li>Located live mainnet peers &amp; verified full chain sync</li>
+            <li>Resumed active SHA-256d block production</li>
+            <li>Built &amp; verified 100% offline Komodo BKC recovery tool</li>
+          </ul>
+        </div>
+
+        <div class="card card-highlight">
+          <span class="badge badge-active">Phase 2 · Active</span>
+          <h3>Portal &amp; Repo</h3>
+          <ul class="roadmap-list">
+            <li>Launch faithful Briskcoin revival website</li>
+            <li>Publish clean Briskcoin Core source on GitHub</li>
+            <li>Publish wallet setup &amp; mining documentation</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-planned">Phase 3 · Next</span>
+          <h3>v2.0.1 &amp; Seeds</h3>
+          <ul class="roadmap-list">
+            <li>Update hardcoded DNS &amp; fixed seed nodes</li>
+            <li>Release fresh Briskcoin Core v2.0.1 binaries</li>
+            <li>Deploy public Block Explorer &amp; API</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-planned">Phase 4 · Future</span>
+          <h3>Ecosystem Growth</h3>
+          <ul class="roadmap-list">
+            <li>Restore ElectrumX server for light wallets</li>
+            <li>Expand community mining pools &amp; faucet</li>
+            <li>Apply for updated tracker &amp; exchange listings</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 7: FEATURES
+       ========================================================= -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Why Briskcoin</span>
+        <h2 class="section-title">Features</h2>
+        <p class="section-desc">
+          Built to stay fast, reliable, and genuinely decentralized without complex gimmicks.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>30-Second Blocks</h3>
+          <p>Twenty times faster block intervals than Bitcoin, enabling quick on-chain confirmations for everyday transfers.</p>
+        </div>
+        <div class="card">
+          <h3>21-Block Maturity</h3>
+          <p>Newly mined block rewards become spendable in roughly 10.5 minutes instead of waiting hours.</p>
+        </div>
+        <div class="card">
+          <h3>Hourly Difficulty Retarget</h3>
+          <p>Retargets every 120 blocks (1 hour) so the network adapts smoothly to hashrate changes.</p>
+        </div>
+        <div class="card">
+          <h3>Predictable Emission</h3>
+          <p>Steady 5 BKC block subsidy with clear halving schedules every 2,102,400 blocks.</p>
+        </div>
+        <div class="card">
+          <h3>Legacy &amp; SegWit Ready</h3>
+          <p>Seamless compatibility across classic <code>B...</code> addresses, P2SH, Bech32 <code>bc1...</code>, and Taproot.</p>
+        </div>
+        <div class="card">
+          <h3>MIT Open Source</h3>
+          <p>100% transparent, auditable C++ codebase anyone can compile, verify, and contribute to.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 8: PARTNER & ECOSYSTEM
+       ========================================================= -->
+  <section class="section section--alt" id="partner">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Ecosystem &amp; Compatibility</span>
+        <h2 class="section-title">Partner</h2>
+        <p class="section-desc">
+          Mining infrastructure, open-source tooling, and compatible SHA-256 hardware supporting the
+          Briskcoin network.
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <h3>The Satoshi Pool</h3>
+          <p>Active 0% fee PPLNS &amp; SOLO SHA-256 mining pool supporting Briskcoin mainnet.</p>
+          <div class="btn-row">
+            <a href="https://thesatoshipool.cloud" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open Pool</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>SHA-256 ASIC &amp; Bitaxe</h3>
+          <p>Fully compatible with Antminer, WhatsMiner, Avalon, NerdMiner, and open-source Bitaxe miners.</p>
+        </div>
+
+        <div class="card">
+          <h3>Bitcoin Core Upstream</h3>
+          <p>Powered by Bitcoin Core v28.0 consensus architecture, SegWit, Taproot, and BIP324.</p>
+        </div>
+
+        <div class="card">
+          <h3>Open Contributors</h3>
+          <p>Want to run a public seed node, pool, explorer, or faucet? Reach out via our community channels.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/briskcoin-64.png" alt="Briskcoin" />
+        <span>BRISKCOIN (BKC)</span>
+      </div>
+      <p class="footer-meta">
+        BKC 2.0 merged with BTC 28.0 · Maintained by <strong>Adamox</strong> &amp; the Briskcoin Community · MIT License
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

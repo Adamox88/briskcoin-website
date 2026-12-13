@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Briskcoin Explorer (BKC)</title>
+  <meta name="description" content="Briskcoin (BKC) Blockchain Explorer — live network hashrate, difficulty, circulating supply, mempool, blocks, transactions, and address lookup." />
+  <link rel="icon" type="image/png" href="assets/briskcoin-logo.png?v=2" />
+  <link rel="shortcut icon" href="favicon.ico?v=2" />
+  <link rel="stylesheet" href="explorer.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       TOP ROYAL-BLUE NAVBAR (Matches BTC-RPC-Explorer Dark Layout)
+       ========================================================= -->
+  <header class="exp-navbar">
+    <div class="exp-container exp-nav-inner">
+      <a href="explorer.html" class="exp-brand" data-go-home="1">
+        <img src="assets/briskcoin-logo.png" alt="Briskcoin" />
+        <span>Briskcoin Explorer</span>
+      </a>
+
+      <div class="exp-nav-right">
+        <!-- Tools Dropdown (Wrench / Hammer Icon) -->
+        <div class="exp-dropdown">
+          <button class="exp-icon-btn" type="button" data-menu-btn="menu-tools" title="Explorer Tools" aria-label="Explorer Tools">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z" /></svg>
+          </button>
+          <div class="exp-menu" id="menu-tools">
+            <button type="button" data-go-home="1">Dashboard / Summary</button>
+            <button type="button" data-go-browse="1">Browse Blocks</button>
+            <div class="exp-menu-divider"></div>
+            <a href="index.html">Briskcoin Website</a>
+            <a href="recovery.html">Komodo Offline Recovery</a>
+            <a href="https://thesatoshipool.cloud" target="_blank" rel="noopener noreferrer">The Satoshi Pool</a>
+          </div>
+        </div>
+
+        <!-- Settings Dropdown (Gear Icon) -->
+        <div class="exp-dropdown">
+          <button class="exp-icon-btn" type="button" data-menu-btn="menu-settings" title="Settings" aria-label="Settings">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z" /></svg>
+          </button>
+          <div class="exp-menu" id="menu-settings">
+            <button type="button" data-refresh-now="1">Refresh Data Now</button>
+            <button type="button" id="btn-toggle-autorefresh">
+              <span>Auto-Refresh (15s)</span>
+              <span id="autorefresh-state" class="txt-green">ON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Form -->
+        <form class="exp-search" id="exp-search-form" role="search">
+          <input
+            type="text"
+            id="exp-search-input"
+            placeholder="block height/hash, txid, address"
+            autocomplete="off"
+            aria-label="Search block height, hash, txid, or address"
+          />
+          <button type="submit" aria-label="Search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN EXPLORER CONTENT
+       ========================================================= -->
+  <main class="exp-main">
+    <div class="exp-container">
+
+      <!-- Community Announcement Banner -->
+      <div class="exp-banner" id="exp-banner">
+        <div>Join <strong>Briskcoin (BKC) Community</strong> on Discord for the latest updates</div>
+        <div class="exp-banner-links">
+          <a href="https://discord.gg/5gGCsPdYyQ" target="_blank" rel="noopener noreferrer" data-cfg-link="discord">Discord</a>
+          <span class="exp-banner-sep">|</span>
+          <a href="index.html">Website</a>
+        </div>
+        <button class="exp-banner-close" id="close-banner" type="button" aria-label="Dismiss">&times;</button>
+      </div>
+
+      <!-- Preview Mode Help Notice (hidden automatically when connected to live RPC) -->
+      <div class="alert-info" id="preview-notice" style="display:none;">
+        <strong>Preview Mode:</strong> Showing Briskcoin mainnet layout preview. To display <strong>100% live blocks &amp; search</strong> from your Briskcoin Core node, enable RPC (<code>server=1</code> in <code>briskcoin.conf</code>) and launch <code>Start_Briskcoin_Explorer.bat</code> (or set <code>explorerApiUrl</code> in <code>config.js</code>).
+      </div>
+
+      <!-- =====================================================
+           HOME OVERVIEW (Network Summary + Latest Blocks)
+           ===================================================== -->
+      <div id="view-home" class="detail-view active">
+        <div class="status-bar">
+          <h1 class="section-heading">
+            <span>Network Summary</span>
+            <span class="mode-pill mode-pill--preview" id="mode-pill">Connecting...</span>
+          </h1>
+          <button class="exp-btn" data-refresh-now="1" type="button" title="Refresh Network Summary" style="padding:4px 9px;">↻</button>
+        </div>
+
+        <!-- Network Summary Card -->
+        <section class="exp-card" aria-label="Network Summary">
+          <div class="summary-grid-top">
+            <div>
+              <div class="metric-label">7D HASHRATE</div>
+              <div class="metric-value" id="m-hashrate">—</div>
+            </div>
+            <div>
+              <div class="metric-label">DIFFICULTY ⓘ</div>
+              <div class="metric-value" id="m-difficulty">—</div>
+            </div>
+            <div>
+              <div class="metric-label">DIFFICULTY Δ</div>
+              <div class="metric-value" id="m-diff-delta">—</div>
+            </div>
+            <div>
+              <div class="metric-label">MAX SUPPLY / CIRCULATION</div>
+              <div class="metric-value" id="m-supply">—</div>
+            </div>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-grid-bottom">
+            <div>
+              <div class="metric-label">MEMPOOL ⏳</div>
+              <div class="metric-value" id="m-mempool">—</div>
+            </div>
+            <div>
+              <div class="metric-label">NEXT BLOCK ⛏</div>
+              <div class="metric-value" id="m-nextblock-rates">—</div>
+              <div class="metric-sub" id="m-nextblock-sub">—</div>
+            </div>
+            <div>
+              <div class="metric-label">BLOCK REWARD</div>
+              <div class="metric-value" id="m-reward">5 BKC</div>
+              <div class="metric-sub" id="m-reward-sub">30s blocks · SHA-256d · Port 8553</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Latest Blocks Section -->
+        <div class="status-bar">
+          <h2 class="section-heading">Latest Blocks</h2>
+          <a href="#browse" data-go-browse="1" style="font-size:13px;">Browse blocks »</a>
+        </div>
+
+        <section class="exp-card" aria-label="Latest Blocks">
+          <div class="table-wrap">
+            <table class="exp-table">
+              <thead>
+                <tr>
+                  <th class="col-left">HEIGHT</th>
+                  <th><span class="underline-dot">TIME</span></th>
+                  <th><span class="underline-dot">AGE</span></th>
+                  <th><span class="underline-dot">TTM</span></th>
+                  <th class="col-left">MINER</th>
+                  <th><span class="underline-dot">N(TX)</span></th>
+                  <th><span class="underline-dot">VOLUME</span></th>
+                  <th><span class="underline-dot">FEE RATES</span></th>
+                  <th><span class="underline-dot">Σ FEES</span></th>
+                  <th>% FULL</th>
+                </tr>
+              </thead>
+              <tbody id="latest-blocks-body">
+                <tr><td colspan="10" style="text-align:center;padding:24px;color:#9aa3ad;">Loading latest Briskcoin blocks...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================
+           BROWSE BLOCKS VIEW
+           ===================================================== -->
+      <div id="view-browse" class="detail-view">
+        <div class="detail-header">
+          <h2 class="section-heading">Browse Blocks</h2>
+          <button class="exp-btn exp-btn--primary" id="btn-back-home" type="button">← Overview</button>
+        </div>
+
+        <section class="exp-card">
+          <div class="table-wrap">
+            <table class="exp-table">
+              <thead>
+                <tr>
+                  <th class="col-left">HEIGHT</th>
+                  <th>TIME</th>
+                  <th>AGE</th>
+                  <th>TTM</th>
+                  <th class="col-left">MINER</th>
+                  <th>N(TX)</th>
+                  <th>VOLUME</th>
+                  <th>FEE RATES</th>
+                  <th>Σ FEES</th>
+                  <th>% FULL</th>
+                </tr>
+              </thead>
+              <tbody id="browse-blocks-body"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar">
+            <button class="exp-btn" id="btn-prev-page" type="button">« Newer Blocks</button>
+            <span class="txt-muted" id="browse-range-label" style="font-size:12.5px;"></span>
+            <button class="exp-btn" id="btn-next-page" type="button">Older Blocks »</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================
+           DETAIL VIEW (Block / Transaction / Address)
+           ===================================================== -->
+      <div id="view-detail" class="detail-view">
+        <div id="detail-content"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       BOTTOM ROYAL-BLUE FOOTER BAR
+       ========================================================= -->
+  <footer class="exp-footer">
+    <div class="exp-container exp-footer-inner">
+      <span><strong>Briskcoin Explorer</strong> · BKC 2.0 merged with BTC 28.0 · Maintained by Adamox</span>
+      <span><a href="index.html">Briskcoin Home</a> · <a href="recovery.html">Wallet Recovery</a></span>
+    </div>
+  </footer>
+
+  <div class="exp-toast" id="exp-toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="explorer.js"></script>
+</body>
+</html>
