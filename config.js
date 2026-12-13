@@ -20,9 +20,9 @@ window.BRISKCOIN_CONFIG = {
     tipbot: "",                                         // Discord Tip Bot URL
 
     // Downloads & Code
-    githubRepo: "https://github.com/Adamox88/briskcoin-website",
-    releaseWin: "",                                     // Windows x64 wallet release URL
-    releaseLinux: "",                                   // Linux wallet release URL
+    githubRepo: "https://github.com/Adamox88/Briskcoin",
+    releaseWin: "https://github.com/Adamox88/Briskcoin/releases",
+    releaseLinux: "https://github.com/Adamox88/Briskcoin/releases",
     recoveryTool: "recovery.html"                       // Local 100% Offline Komodo Recovery Tool
   },
 
