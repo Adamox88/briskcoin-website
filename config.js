@@ -26,8 +26,8 @@ window.BRISKCOIN_CONFIG = {
     recoveryTool: "recovery.html"                       // Local 100% Offline Komodo Recovery Tool
   },
 
-  // Optional external Explorer API URL (leave "" for local explorer-server.js or static preview)
-  explorerApiUrl: "",
+  // Permanent live Briskcoin Explorer API URL (via Tailscale Funnel)
+  explorerApiUrl: "https://desktop-7l3itgf.taild82ac2.ts.net",
 
   // Live Mining Pool Info
   mining: {
