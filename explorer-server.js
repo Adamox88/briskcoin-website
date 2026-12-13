@@ -93,7 +93,7 @@ function readRpcAuth() {
   return null;
 }
 
-function rpcCall(method, params = []) {
+function rpcCall(method, params = [], timeoutMs = 15000) {
   return new Promise((resolve, reject) => {
     const auth = readRpcAuth();
     if (!auth) {
@@ -111,7 +111,7 @@ function rpcCall(method, params = []) {
         port: RPC_PORT,
         path: "/",
         method: "POST",
-        timeout: 12000,
+        timeout: timeoutMs,
         headers: {
           "Content-Type": "text/plain",
           "Content-Length": Buffer.byteLength(payload),
@@ -515,7 +515,7 @@ async function getAddressDetail(address) {
   if (!valid || !valid.isvalid) {
     throw new Error("Invalid Briskcoin address.");
   }
-  const scan = await rpcCall("scantxoutset", ["start", [`addr(${address})`]]);
+  const scan = await rpcCall("scantxoutset", ["start", [`addr(${address})`]], 60000);
   return {
     address,
     balance: Number((scan.total_amount || 0).toFixed(8)),

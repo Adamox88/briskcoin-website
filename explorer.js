@@ -309,6 +309,8 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  let lastApiError = "";
+
   async function loadHome() {
     try {
       const [summary, blkRes] = await Promise.all([
@@ -316,13 +318,22 @@
         apiGet("/api/blocks?limit=10&offset=0")
       ]);
       isLiveMode = true;
+      lastApiError = "";
       renderSummary(summary);
       renderBlocksTable(blkRes.blocks, "latest-blocks-body");
-    } catch (_) {
+    } catch (err) {
       isLiveMode = false;
+      lastApiError = err && err.message ? err.message : String(err);
       const preview = buildPreviewData();
       renderSummary(preview.summary);
       renderBlocksTable(preview.blocks, "latest-blocks-body");
+      const notice = document.getElementById("preview-notice");
+      if (notice && API_BASE !== null) {
+        notice.innerHTML =
+          `<strong>Preview Mode:</strong> Live Explorer API (<code>${escHtml(API_BASE || window.location.origin)}</code>) unreachable right now` +
+          (lastApiError ? ` (<code>${escHtml(lastApiError)}</code>)` : "") +
+          `. Make sure Briskcoin Core &amp; Explorer Server are running, or open <a href="${escHtml(API_BASE)}/explorer.html" target="_blank" rel="noopener noreferrer">Direct Explorer Link</a>.`;
+      }
     }
   }
 
@@ -356,9 +367,11 @@
 
     try {
       let b;
-      if (isLiveMode) {
+      try {
         b = await apiGet(`/api/block/${encodeURIComponent(id)}`);
-      } else {
+        isLiveMode = true;
+      } catch (apiErr) {
+        if (API_BASE !== null && isLiveMode) throw apiErr;
         const preview = buildPreviewData();
         const found = preview.blocks.find((x) => String(x.height) === String(id) || x.hash === id) || preview.blocks[0];
         b = {
@@ -452,17 +465,10 @@
     const box = document.getElementById("detail-content");
     box.innerHTML = `<div class="exp-card" style="padding:24px;text-align:center;color:#9aa3ad;">Loading transaction...</div>`;
 
-    if (!isLiveMode) {
-      box.innerHTML = `
-        <div class="alert-info">Transaction lookup requires the live local Explorer server (<code>Start_Briskcoin_Explorer.bat</code>) connected to Briskcoin Core RPC.</div>
-        <button class="exp-btn exp-btn--primary" id="btn-back-home">← Back to Overview</button>
-      `;
-      return;
-    }
-
     try {
       const qs = blockhash ? `?blockhash=${encodeURIComponent(blockhash)}` : "";
       const tx = await apiGet(`/api/tx/${encodeURIComponent(txid)}${qs}`);
+      isLiveMode = true;
       box.innerHTML = `
         <div class="detail-header">
           <h2 class="section-heading">Transaction</h2>
@@ -522,16 +528,9 @@
     const box = document.getElementById("detail-content");
     box.innerHTML = `<div class="exp-card" style="padding:24px;text-align:center;color:#9aa3ad;">Scanning UTXO set for ${escHtml(addr)} (takes a few seconds)...</div>`;
 
-    if (!isLiveMode) {
-      box.innerHTML = `
-        <div class="alert-info">Live address balance scanning uses Briskcoin Core's <code>scantxoutset</code> RPC. Start <code>Start_Briskcoin_Explorer.bat</code> to look up any Briskcoin address live.</div>
-        <button class="exp-btn exp-btn--primary" id="btn-back-home">← Back to Overview</button>
-      `;
-      return;
-    }
-
     try {
       const data = await apiGet(`/api/address/${encodeURIComponent(addr)}`);
+      isLiveMode = true;
       const utxoRows = (data.utxos || [])
         .map(
           (u) => `
@@ -589,13 +588,13 @@
       return openBlock(q);
     }
     if (/^[0-9a-fA-F]{64}$/.test(q)) {
-      if (!isLiveMode) return openBlock(q);
       try {
         const res = await apiGet(`/api/search?q=${encodeURIComponent(q)}`);
+        isLiveMode = true;
         if (res.type === "block") return openBlock(res.data.height);
         if (res.type === "tx") return openTx(res.data.txid, res.data.blockhash || "");
       } catch (err) {
-        showToast(err.message);
+        return openBlock(q);
       }
       return;
     }
