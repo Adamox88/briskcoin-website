@@ -21,8 +21,8 @@ window.BRISKCOIN_CONFIG = {
 
     // Downloads & Code
     githubRepo: "https://github.com/Adamox88/Briskcoin",
-    releaseWin: "https://github.com/Adamox88/Briskcoin/releases/download/v2.0.1/briskcoin-2.0.1-win64.zip",
-    releaseLinux: "https://github.com/Adamox88/Briskcoin/releases/download/v2.0.1/briskcoin-2.0.1-x86_64-linux-gnu.tar.gz",
+    releaseWin: "https://github.com/Adamox88/Briskcoin/releases/download/v2.0.2/briskcoin-2.0.2-win64.zip",
+    releaseLinux: "https://github.com/Adamox88/Briskcoin/releases/download/v2.0.2/briskcoin-2.0.2-x86_64-linux-gnu.tar.gz",
     recoveryTool: "recovery.html"                       // Local 100% Offline Komodo Recovery Tool
   },
 
