@@ -22,6 +22,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
 const { URL } = require("url");
 
 const PORT = parseInt(process.env.PORT || "3002", 10);
@@ -532,6 +533,288 @@ async function getAddressDetail(address) {
 }
 
 /* =========================================================
+   UTXO SNAPSHOT PARSER & TOP 100 RICH LIST (ZERO DEPS)
+   ========================================================= */
+const B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+const BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+
+function base58CheckEncode(versionByte, payload20) {
+  const raw = Buffer.allocUnsafe(21);
+  raw[0] = versionByte;
+  payload20.copy(raw, 1, 0, 20);
+  const h1 = crypto.createHash("sha256").update(raw).digest();
+  const h2 = crypto.createHash("sha256").update(h1).digest();
+  const full = Buffer.allocUnsafe(25);
+  raw.copy(full, 0);
+  h2.copy(full, 21, 0, 4);
+
+  let x = 0n;
+  for (let i = 0; i < 25; i++) x = (x << 8n) | BigInt(full[i]);
+  let out = "";
+  while (x > 0n) {
+    out = B58_ALPHABET[Number(x % 58n)] + out;
+    x /= 58n;
+  }
+  for (let i = 0; i < 25 && full[i] === 0; i++) out = "1" + out;
+  return out;
+}
+
+function bech32Polymod(values) {
+  const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+  let chk = 1;
+  for (let i = 0; i < values.length; i++) {
+    const top = chk >>> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ values[i];
+    for (let j = 0; j < 5; j++) {
+      if ((top >>> j) & 1) chk ^= GEN[j];
+    }
+  }
+  return chk >>> 0;
+}
+
+function bech32Encode(hrp, witVer, program) {
+  const data = [witVer];
+  let acc = 0;
+  let bits = 0;
+  for (let i = 0; i < program.length; i++) {
+    acc = (acc << 8) | program[i];
+    bits += 8;
+    while (bits >= 5) {
+      bits -= 5;
+      data.push((acc >>> bits) & 31);
+    }
+  }
+  if (bits > 0) data.push((acc << (5 - bits)) & 31);
+
+  const hrpExp = [];
+  for (let i = 0; i < hrp.length; i++) hrpExp.push(hrp.charCodeAt(i) >>> 5);
+  hrpExp.push(0);
+  for (let i = 0; i < hrp.length; i++) hrpExp.push(hrp.charCodeAt(i) & 31);
+
+  const specConst = witVer === 0 ? 1 : 0x2bc830a3; // Bech32 vs Bech32m
+  const pm = bech32Polymod(hrpExp.concat(data, [0, 0, 0, 0, 0, 0])) ^ specConst;
+  const checksum = [];
+  for (let i = 0; i < 6; i++) checksum.push((pm >>> (5 * (5 - i))) & 31);
+
+  let res = hrp + "1";
+  const all = data.concat(checksum);
+  for (let i = 0; i < all.length; i++) res += BECH32_CHARSET[all[i]];
+  return res;
+}
+
+function decompressAmountBigInt(x) {
+  if (x === 0n) return 0n;
+  x -= 1n;
+  const e = Number(x % 10n);
+  x /= 10n;
+  let n = 0n;
+  if (e < 9) {
+    const d = (x % 9n) + 1n;
+    x /= 9n;
+    n = x * 10n + d;
+  } else {
+    n = x + 1n;
+  }
+  let pow10 = 1n;
+  for (let i = 0; i < e; i++) pow10 *= 10n;
+  return n * pow10;
+}
+
+function readVarInt(buf, st) {
+  let n = 0n;
+  while (true) {
+    const ch = BigInt(buf[st.o++]);
+    n = (n << 7n) | (ch & 0x7fn);
+    if ((ch & 0x80n) !== 0n) n += 1n;
+    else return n;
+  }
+}
+
+function readCompactSize(buf, st) {
+  const b = buf[st.o++];
+  if (b < 253) return b;
+  if (b === 253) {
+    const v = buf.readUInt16LE(st.o);
+    st.o += 2;
+    return v;
+  }
+  if (b === 254) {
+    const v = buf.readUInt32LE(st.o);
+    st.o += 4;
+    return v;
+  }
+  const v = Number(buf.readBigUInt64LE(st.o));
+  st.o += 8;
+  return v;
+}
+
+function parseUtxoSnapshotForRichList(filePath) {
+  const buf = fs.readFileSync(filePath);
+  const st = { o: 0 };
+
+  // Validate header: 'utxo\xff' (5) + version u16 LE (2) + magic (4) + blockhash (32) + coins_count u64 LE (8)
+  if (buf.length < 51 || buf[0] !== 0x75 || buf[1] !== 0x74 || buf[2] !== 0x78 || buf[3] !== 0x6f || buf[4] !== 0xff) {
+    throw new Error("Invalid UTXO snapshot magic bytes");
+  }
+  st.o = 5;
+  const version = buf.readUInt16LE(st.o);
+  st.o += 2;
+  if (version !== 2) throw new Error(`Unsupported UTXO snapshot version: ${version}`);
+  st.o += 4; // network magic
+  st.o += 32; // base_blockhash
+  const totalCoins = Number(buf.readBigUInt64LE(st.o));
+  st.o += 8;
+
+  const balances = new Map(); // key: hex descriptor -> { type, dataBuf, sats: BigInt, utxos: number }
+  let totalSats = 0n;
+  let coinsRead = 0;
+
+  while (coinsRead < totalCoins && st.o < buf.length) {
+    st.o += 32; // txid
+    const txCoinCount = readCompactSize(buf, st);
+
+    for (let i = 0; i < txCoinCount; i++) {
+      readCompactSize(buf, st); // vout n
+      readVarInt(buf, st); // code = (height << 1) | isCoinbase
+      const compAmt = readVarInt(buf, st);
+      const sats = decompressAmountBigInt(compAmt);
+      totalSats += sats;
+
+      const nSize = Number(readVarInt(buf, st));
+      let key = null;
+      let type = null;
+      let payload = null;
+
+      if (nSize === 0) {
+        // P2PKH (20 bytes)
+        payload = buf.subarray(st.o, st.o + 20);
+        st.o += 20;
+        type = "p2pkh";
+        key = "0:" + payload.toString("hex");
+      } else if (nSize === 1) {
+        // P2SH (20 bytes)
+        payload = buf.subarray(st.o, st.o + 20);
+        st.o += 20;
+        type = "p2sh";
+        key = "1:" + payload.toString("hex");
+      } else if (nSize >= 2 && nSize <= 5) {
+        // Compressed/uncompressed P2PK (32 bytes x-coord)
+        payload = buf.subarray(st.o, st.o + 32);
+        st.o += 32;
+        type = "p2pk";
+        key = `${nSize}:` + payload.toString("hex");
+      } else {
+        const rawLen = nSize - 6;
+        const script = buf.subarray(st.o, st.o + rawLen);
+        st.o += rawLen;
+        if (rawLen === 22 && script[0] === 0x00 && script[1] === 0x14) {
+          payload = script.subarray(2, 22);
+          type = "p2wpkh";
+          key = "w0:" + payload.toString("hex");
+        } else if (rawLen === 34 && script[0] === 0x00 && script[1] === 0x20) {
+          payload = script.subarray(2, 34);
+          type = "p2wsh";
+          key = "w1:" + payload.toString("hex");
+        } else if (rawLen === 34 && script[0] === 0x51 && script[1] === 0x20) {
+          payload = script.subarray(2, 34);
+          type = "p2tr";
+          key = "tr:" + payload.toString("hex");
+        }
+      }
+
+      if (key && sats > 0n) {
+        const prev = balances.get(key);
+        if (prev) {
+          prev.sats += sats;
+          prev.utxos += 1;
+        } else {
+          balances.set(key, { type, payload: Buffer.from(payload), sats, utxos: 1 });
+        }
+      }
+      coinsRead++;
+    }
+  }
+
+  // Sort all funded addresses descending by satoshis
+  const sorted = Array.from(balances.values()).sort((a, b) => (b.sats > a.sats ? 1 : b.sats < a.sats ? -1 : 0));
+  const totalBkc = Number(totalSats) / 1e8;
+
+  const decodeAddr = (item) => {
+    if (item.type === "p2pkh") return base58CheckEncode(25, item.payload);
+    if (item.type === "p2sh") return base58CheckEncode(33, item.payload);
+    if (item.type === "p2wpkh" || item.type === "p2wsh") return bech32Encode("bc", 0, item.payload);
+    if (item.type === "p2tr") return bech32Encode("bc", 1, item.payload);
+    return "P2PK:" + item.payload.toString("hex").slice(0, 24) + "...";
+  };
+
+  let top10Sats = 0n;
+  let top50Sats = 0n;
+  let top100Sats = 0n;
+
+  const top100 = sorted.slice(0, 100).map((item, idx) => {
+    if (idx < 10) top10Sats += item.sats;
+    if (idx < 50) top50Sats += item.sats;
+    top100Sats += item.sats;
+    const balance = Number(item.sats) / 1e8;
+    const pct = totalSats > 0n ? Number(((Number(item.sats) / Number(totalSats)) * 100).toFixed(4)) : 0;
+    return {
+      rank: idx + 1,
+      address: decodeAddr(item),
+      balance: Number(balance.toFixed(8)),
+      pct,
+      utxos: item.utxos
+    };
+  });
+
+  return {
+    totalAddresses: sorted.length,
+    totalUtxos: coinsRead,
+    totalSupplyBkc: Number(totalBkc.toFixed(8)),
+    top10Pct: totalSats > 0n ? Number(((Number(top10Sats) / Number(totalSats)) * 100).toFixed(2)) : 0,
+    top50Pct: totalSats > 0n ? Number(((Number(top50Sats) / Number(totalSats)) * 100).toFixed(2)) : 0,
+    top100Pct: totalSats > 0n ? Number(((Number(top100Sats) / Number(totalSats)) * 100).toFixed(2)) : 0,
+    top100
+  };
+}
+
+let richlistCache = { ts: 0, data: null };
+let richlistInFlight = null;
+
+async function getRichListData(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && richlistCache.data && now - richlistCache.ts < 15 * 60 * 1000) {
+    return richlistCache.data;
+  }
+  if (richlistInFlight) return richlistInFlight;
+
+  richlistInFlight = (async () => {
+    const snapName = `bkc_richlist_${Date.now()}.dat`;
+    let dumpedPath = "";
+    try {
+      const dumpRes = await rpcCall("dumptxoutset", [snapName, "latest"], 120000);
+      dumpedPath = dumpRes.path;
+      const parsed = parseUtxoSnapshotForRichList(dumpedPath);
+      const data = {
+        height: dumpRes.base_height,
+        updatedAt: Math.floor(Date.now() / 1000),
+        ...parsed
+      };
+      richlistCache = { ts: Date.now(), data };
+      return data;
+    } finally {
+      if (dumpedPath && fs.existsSync(dumpedPath)) {
+        try {
+          fs.unlinkSync(dumpedPath);
+        } catch (_) {}
+      }
+      richlistInFlight = null;
+    }
+  })();
+
+  return richlistInFlight;
+}
+
+/* =========================================================
    HTTP SERVER ROUTER
    ========================================================= */
 const CORS_HEADERS = {
@@ -605,6 +888,11 @@ const server = http.createServer(async (req, res) => {
     if (pathname.startsWith("/api/address/")) {
       const addr = decodeURIComponent(pathname.slice("/api/address/".length));
       return sendJson(res, 200, await getAddressDetail(addr));
+    }
+
+    if (pathname === "/api/richlist") {
+      const refresh = parsedUrl.searchParams.get("refresh") === "1";
+      return sendJson(res, 200, await getRichListData(refresh));
     }
 
     if (pathname === "/api/search") {

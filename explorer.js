@@ -302,11 +302,57 @@
      VIEW SWITCHING (Overview / Browse / Block / TX / Address)
      ========================================================= */
   function showView(viewId) {
-    ["view-home", "view-browse", "view-detail"].forEach((id) => {
+    ["view-home", "view-browse", "view-richlist", "view-detail"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.toggle("active", id === viewId);
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function loadRichList(forceRefresh = false) {
+    showView("view-richlist");
+    const tbody = document.getElementById("richlist-body");
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:28px;color:#9aa3ad;">Scanning full Briskcoin UTXO set (takes ~2 seconds on first load)...</td></tr>`;
+
+    try {
+      const data = await apiGet(`/api/richlist${forceRefresh ? "?refresh=1" : ""}`);
+      isLiveMode = true;
+
+      document.getElementById("rl-addresses").textContent = fmtInt(data.totalAddresses);
+      document.getElementById("rl-supply").textContent = `${Number(data.totalSupplyBkc).toLocaleString("en-US", { maximumFractionDigits: 2 })} BKC`;
+      document.getElementById("rl-top10-50").innerHTML =
+        `<span class="txt-cyan">${data.top10Pct}%</span> / <span class="txt-blue">${data.top50Pct}%</span>`;
+      document.getElementById("rl-top100").innerHTML = `<span class="txt-green">${data.top100Pct}%</span>`;
+      document.getElementById("rl-height").textContent = `Block #${fmtInt(data.height)} · ${fmtInt(data.totalUtxos)} UTXOs`;
+
+      tbody.innerHTML = (data.top100 || [])
+        .map((row) => {
+          const rankClass = row.rank <= 3 ? `rank-pill rank-pill--${row.rank}` : "rank-pill";
+          const barWidth = Math.min(100, Math.max(2, row.pct * 2.5));
+          const isClickable = !row.address.startsWith("P2PK:");
+          const addrHtml = isClickable
+            ? `<a href="#addr/${encodeURIComponent(row.address)}" data-open-addr="${escHtml(row.address)}" style="font-family:var(--exp-mono);font-size:12.5px;">${escHtml(row.address)}</a>`
+            : `<span style="font-family:var(--exp-mono);font-size:12.5px;color:#9aa3ad;">${escHtml(row.address)}</span>`;
+
+          return `
+            <tr>
+              <td class="col-left"><span class="${rankClass}">#${row.rank}</span></td>
+              <td class="col-left">${addrHtml}</td>
+              <td class="txt-green" style="font-family:var(--exp-mono);font-weight:600;">${Number(row.balance).toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 8 })} BKC</td>
+              <td>
+                <span class="share-bar-wrap">
+                  <span>${Number(row.pct).toFixed(2)}%</span>
+                  <span class="share-bar"><span class="share-bar-fill" style="width:${barWidth.toFixed(1)}%"></span></span>
+                </span>
+              </td>
+              <td>${fmtInt(row.utxos)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:#ffb8b8;">Could not load live Top 100 Rich List: ${escHtml(err.message)}</td></tr>`;
+    }
   }
 
   let lastApiError = "";
@@ -720,6 +766,19 @@
         return;
       }
 
+      if (e.target.closest("[data-go-richlist]")) {
+        e.preventDefault();
+        loadRichList(false);
+        return;
+      }
+
+      if (e.target.closest("#btn-refresh-richlist")) {
+        e.preventDefault();
+        loadRichList(true);
+        showToast("Refreshing Top 100 UTXO snapshot...");
+        return;
+      }
+
       if (e.target.closest("#btn-prev-page")) {
         return loadBrowse(Math.max(0, currentOffset - currentLimit));
       }
@@ -743,7 +802,12 @@
       }
     });
 
-    loadHome();
+    if (window.location.hash === "#richlist") {
+      loadHome();
+      loadRichList(false);
+    } else {
+      loadHome();
+    }
     startAutoRefresh();
   });
 })();

@@ -22,6 +22,11 @@
       </a>
 
       <div class="exp-nav-right">
+        <!-- Rich List (Top 100) Button -->
+        <button class="exp-icon-btn exp-richlist-btn" type="button" data-go-richlist="1" title="Top 100 Rich List">
+          <span>🏆 Top 100</span>
+        </button>
+
         <!-- Tools Dropdown (Wrench / Hammer Icon) -->
         <div class="exp-dropdown">
           <button class="exp-icon-btn" type="button" data-menu-btn="menu-tools" title="Explorer Tools" aria-label="Explorer Tools">
@@ -33,6 +38,7 @@
           <div class="exp-menu" id="menu-tools">
             <button type="button" data-go-home="1">Dashboard / Summary</button>
             <button type="button" data-go-browse="1">Browse Blocks</button>
+            <button type="button" data-go-richlist="1">🏆 Top 100 Rich List</button>
             <div class="exp-menu-divider"></div>
             <a href="index.html">Briskcoin Website</a>
             <a href="recovery.html">Komodo Offline Recovery</a>
@@ -222,6 +228,60 @@
       </div>
 
       <!-- =====================================================
+           TOP 100 RICH LIST VIEW
+           ===================================================== -->
+      <div id="view-richlist" class="detail-view">
+        <div class="detail-header">
+          <h2 class="section-heading">🏆 Top 100 Rich List (BKC)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="exp-btn" id="btn-refresh-richlist" type="button">↻ Refresh Snapshot</button>
+            <button class="exp-btn exp-btn--primary" id="btn-back-home" type="button">← Overview</button>
+          </div>
+        </div>
+
+        <section class="exp-card" aria-label="Wealth Distribution">
+          <div class="summary-grid-top">
+            <div>
+              <div class="metric-label">FUNDED ADDRESSES</div>
+              <div class="metric-value" id="rl-addresses">—</div>
+            </div>
+            <div>
+              <div class="metric-label">UTXO SUPPLY</div>
+              <div class="metric-value" id="rl-supply">—</div>
+            </div>
+            <div>
+              <div class="metric-label">TOP 10 / TOP 50 SHARE</div>
+              <div class="metric-value" id="rl-top10-50">—</div>
+            </div>
+            <div>
+              <div class="metric-label">TOP 100 SHARE</div>
+              <div class="metric-value" id="rl-top100">—</div>
+              <div class="metric-sub" id="rl-height">—</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="exp-card">
+          <div class="table-wrap">
+            <table class="exp-table">
+              <thead>
+                <tr>
+                  <th class="col-left">RANK</th>
+                  <th class="col-left">ADDRESS</th>
+                  <th>BALANCE (BKC)</th>
+                  <th>% OF SUPPLY</th>
+                  <th>UTXOS</th>
+                </tr>
+              </thead>
+              <tbody id="richlist-body">
+                <tr><td colspan="5" style="text-align:center;padding:24px;color:#9aa3ad;">Loading Top 100 Rich List...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================
            DETAIL VIEW (Block / Transaction / Address)
            ===================================================== -->
       <div id="view-detail" class="detail-view">
@@ -243,7 +303,7 @@
 
   <div class="exp-toast" id="exp-toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=5"></script>
-  <script src="explorer.js?v=5"></script>
+  <script src="config.js?v=6"></script>
+  <script src="explorer.js?v=6"></script>
 </body>
 </html>
