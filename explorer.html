@@ -22,6 +22,11 @@
       </a>
 
       <div class="exp-nav-right">
+        <!-- Network Peers Button -->
+        <button class="exp-icon-btn exp-richlist-btn" type="button" data-go-peers="1" title="Connected Network Peers & Seed Node">
+          <span>🌐 Peers</span>
+        </button>
+
         <!-- Rich List (Top 100) Button -->
         <button class="exp-icon-btn exp-richlist-btn" type="button" data-go-richlist="1" title="Top 100 Rich List">
           <span>🏆 Top 100</span>
@@ -38,6 +43,7 @@
           <div class="exp-menu" id="menu-tools">
             <button type="button" data-go-home="1">Dashboard / Summary</button>
             <button type="button" data-go-browse="1">Browse Blocks</button>
+            <button type="button" data-go-peers="1">🌐 Network Peers</button>
             <button type="button" data-go-richlist="1">🏆 Top 100 Rich List</button>
             <div class="exp-menu-divider"></div>
             <a href="index.html">Briskcoin Website</a>
@@ -228,6 +234,67 @@
       </div>
 
       <!-- =====================================================
+           NETWORK PEERS / NODES VIEW
+           ===================================================== -->
+      <div id="view-peers" class="detail-view">
+        <div class="detail-header">
+          <h2 class="section-heading">🌐 Network Peers &amp; Seed Node</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="exp-btn" id="btn-refresh-peers" type="button">↻ Refresh Peers</button>
+            <button class="exp-btn exp-btn--primary" id="btn-back-home" type="button">← Overview</button>
+          </div>
+        </div>
+
+        <section class="exp-card" aria-label="Network Status">
+          <div class="summary-grid-top">
+            <div>
+              <div class="metric-label">CONNECTED PEERS</div>
+              <div class="metric-value" id="pr-total">—</div>
+              <div class="metric-sub" id="pr-io">—</div>
+            </div>
+            <div>
+              <div class="metric-label">CHAIN STATUS</div>
+              <div class="metric-value" id="pr-status">—</div>
+              <div class="metric-sub" id="pr-height">—</div>
+            </div>
+            <div>
+              <div class="metric-label">CLIENT VERSIONS</div>
+              <div class="metric-value" id="pr-versions" style="font-size:13px;">—</div>
+            </div>
+            <div>
+              <div class="metric-label">COMMUNITY SEED NODE</div>
+              <div class="metric-value" style="font-size:12.5px;font-family:var(--exp-mono);" id="pr-seed">6ggdsr5s.free.tryportwarp.cc:12289</div>
+              <div class="metric-sub">
+                <button class="exp-btn" id="btn-copy-seed" type="button" style="padding:2px 8px;font-size:11px;margin-top:4px;">Copy addnode</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="exp-card">
+          <div class="table-wrap">
+            <table class="exp-table">
+              <thead>
+                <tr>
+                  <th class="col-left">#</th>
+                  <th class="col-left">NODE</th>
+                  <th class="col-left">DIRECTION</th>
+                  <th class="col-left">WALLET / CLIENT</th>
+                  <th>SYNCED BLOCK</th>
+                  <th>PING</th>
+                  <th>UPTIME</th>
+                  <th>TRAFFIC (SENT / RECV)</th>
+                </tr>
+              </thead>
+              <tbody id="peers-body">
+                <tr><td colspan="8" style="text-align:center;padding:24px;color:#9aa3ad;">Loading connected Briskcoin peers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- =====================================================
            TOP 100 RICH LIST VIEW
            ===================================================== -->
       <div id="view-richlist" class="detail-view">
@@ -303,7 +370,7 @@
 
   <div class="exp-toast" id="exp-toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=6"></script>
-  <script src="explorer.js?v=6"></script>
+  <script src="config.js?v=7"></script>
+  <script src="explorer.js?v=7"></script>
 </body>
 </html>

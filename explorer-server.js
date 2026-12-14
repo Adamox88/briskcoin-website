@@ -814,6 +814,66 @@ async function getRichListData(forceRefresh = false) {
   return richlistInFlight;
 }
 
+async function getPeersData() {
+  const [peers, netInfo, chainInfo] = await Promise.all([
+    rpcCall("getpeerinfo"),
+    rpcCall("getnetworkinfo"),
+    rpcCall("getblockchaininfo")
+  ]);
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const versionCounts = {};
+  let inboundCount = 0;
+  let outboundCount = 0;
+
+  const list = (Array.isArray(peers) ? peers : []).map((p, idx) => {
+    const isInbound = Boolean(p.inbound);
+    if (isInbound) inboundCount++;
+    else outboundCount++;
+
+    const subver = (p.subver || "Unknown").replace(/^\/|\/$/g, "");
+    versionCounts[subver] = (versionCounts[subver] || 0) + 1;
+
+    // Privacy-safe peer label: mask raw third-party IPv4 addresses and hide local tunnel ephemeral ports
+    let displayAddr = "Peer";
+    if (isInbound && String(p.addr || "").startsWith("127.0.0.1:")) {
+      displayAddr = `Community Node #${idx + 1} (Seed Tunnel)`;
+    } else if (/^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}(:\d+)?$/.test(String(p.addr || ""))) {
+      const m = String(p.addr).match(/^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}(:\d+)?$/);
+      displayAddr = `${m[1]}.${m[2]}.*.*${m[3] || ""}`;
+    } else {
+      displayAddr = `${p.network || "p2p"} peer #${idx + 1}`;
+    }
+
+    return {
+      index: idx + 1,
+      label: displayAddr,
+      direction: isInbound ? "Inbound" : "Outbound",
+      subver,
+      protocol: p.version || 0,
+      syncedBlocks: p.synced_blocks >= 0 ? p.synced_blocks : (p.startingheight >= 0 ? p.startingheight : null),
+      pingMs: p.pingtime != null ? Math.round(p.pingtime * 1000) : null,
+      uptimeSec: p.conntime ? Math.max(0, nowSec - p.conntime) : 0,
+      sentBytes: p.bytessent || 0,
+      recvBytes: p.bytesrecv || 0
+    };
+  });
+
+  return {
+    height: chainInfo.blocks || 0,
+    headers: chainInfo.headers || 0,
+    synced: (chainInfo.verificationprogress || 0) > 0.999,
+    localSubver: (netInfo.subversion || "/BriskcoinCore:2.0.1/").replace(/^\/|\/$/g, ""),
+    protocolVersion: netInfo.protocolversion || 70016,
+    totalPeers: list.length,
+    inbound: inboundCount,
+    outbound: outboundCount,
+    publicSeed: "6ggdsr5s.free.tryportwarp.cc:12289",
+    versions: versionCounts,
+    peers: list
+  };
+}
+
 /* =========================================================
    HTTP SERVER ROUTER
    ========================================================= */
@@ -893,6 +953,10 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/richlist") {
       const refresh = parsedUrl.searchParams.get("refresh") === "1";
       return sendJson(res, 200, await getRichListData(refresh));
+    }
+
+    if (pathname === "/api/peers") {
+      return sendJson(res, 200, await getPeersData());
     }
 
     if (pathname === "/api/search") {

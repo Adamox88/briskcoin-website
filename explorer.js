@@ -302,11 +302,74 @@
      VIEW SWITCHING (Overview / Browse / Block / TX / Address)
      ========================================================= */
   function showView(viewId) {
-    ["view-home", "view-browse", "view-richlist", "view-detail"].forEach((id) => {
+    ["view-home", "view-browse", "view-peers", "view-richlist", "view-detail"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.toggle("active", id === viewId);
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function fmtUptime(sec) {
+    const s = Math.max(0, Number(sec || 0));
+    if (s < 60) return `${s}s`;
+    if (s < 3600) return `${Math.floor(s / 60)}m`;
+    if (s < 86400) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+    return `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h`;
+  }
+
+  async function loadPeers() {
+    showView("view-peers");
+    const tbody = document.getElementById("peers-body");
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#9aa3ad;">Loading live Briskcoin network peers...</td></tr>`;
+
+    try {
+      const data = await apiGet("/api/peers");
+      isLiveMode = true;
+
+      document.getElementById("pr-total").innerHTML = `<span class="txt-green">${fmtInt(data.totalPeers)}</span> active`;
+      document.getElementById("pr-io").textContent = `${data.inbound} inbound · ${data.outbound} outbound`;
+      document.getElementById("pr-status").innerHTML = data.synced
+        ? `<span class="txt-green">● Chain Alive &amp; Synced</span>`
+        : `<span class="txt-cyan">Syncing...</span>`;
+      document.getElementById("pr-height").textContent = `Height #${fmtInt(data.height)} · ${data.localSubver}`;
+
+      const verEntries = Object.entries(data.versions || {});
+      document.getElementById("pr-versions").innerHTML = verEntries.length
+        ? verEntries.map(([v, c]) => `<span class="miner-badge miner-badge--pool" style="margin:2px;">${escHtml(v)} × ${c}</span>`).join(" ")
+        : "—";
+
+      const seedEl = document.getElementById("pr-seed");
+      if (seedEl && data.publicSeed) seedEl.textContent = data.publicSeed;
+
+      if (!data.peers || data.peers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#9aa3ad;">No connected peers right now.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.peers
+        .map((p) => {
+          const dirBadge = p.direction === "Inbound"
+            ? `<span class="miner-badge miner-badge--pool">Inbound</span>`
+            : `<span class="miner-badge miner-badge--addr" style="cursor:default;">Outbound</span>`;
+          const pingTxt = p.pingMs != null ? `${p.pingMs} ms` : "—";
+          const blkTxt = p.syncedBlocks != null ? `#${fmtInt(p.syncedBlocks)}` : "Syncing";
+          return `
+            <tr>
+              <td class="col-left">${p.index}</td>
+              <td class="col-left" style="font-family:var(--exp-mono);font-size:12.5px;">${escHtml(p.label)}</td>
+              <td class="col-left">${dirBadge}</td>
+              <td class="col-left"><span class="txt-cyan" style="font-family:var(--exp-mono);">${escHtml(p.subver)}</span></td>
+              <td>${blkTxt}</td>
+              <td>${pingTxt}</td>
+              <td>${fmtUptime(p.uptimeSec)}</td>
+              <td style="font-family:var(--exp-mono);font-size:12px;">${fmtBytes(p.sentBytes)} / ${fmtBytes(p.recvBytes)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#ffb8b8;">Could not load live peers: ${escHtml(err.message)}</td></tr>`;
+    }
   }
 
   async function loadRichList(forceRefresh = false) {
@@ -766,6 +829,29 @@
         return;
       }
 
+      if (e.target.closest("[data-go-peers]")) {
+        e.preventDefault();
+        loadPeers();
+        return;
+      }
+
+      if (e.target.closest("#btn-refresh-peers")) {
+        e.preventDefault();
+        loadPeers();
+        showToast("Peers refreshed");
+        return;
+      }
+
+      if (e.target.closest("#btn-copy-seed")) {
+        e.preventDefault();
+        const seedText = `addnode=${(document.getElementById("pr-seed").textContent || "").trim()}`;
+        try {
+          await navigator.clipboard.writeText(seedText);
+          showToast(`Copied: ${seedText}`);
+        } catch (_) {}
+        return;
+      }
+
       if (e.target.closest("[data-go-richlist]")) {
         e.preventDefault();
         loadRichList(false);
@@ -805,6 +891,9 @@
     if (window.location.hash === "#richlist") {
       loadHome();
       loadRichList(false);
+    } else if (window.location.hash === "#peers") {
+      loadHome();
+      loadPeers();
     } else {
       loadHome();
     }
