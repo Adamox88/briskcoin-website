@@ -341,12 +341,19 @@
       const seedEl = document.getElementById("pr-seed");
       if (seedEl && data.publicSeed) seedEl.textContent = data.publicSeed;
 
-      if (!data.peers || data.peers.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#9aa3ad;">No connected peers right now.</td></tr>`;
-        return;
-      }
+      const selfRow = `
+        <tr style="background:rgba(46, 204, 113, 0.06);">
+          <td class="col-left"><span class="txt-green">★</span></td>
+          <td class="col-left" style="font-family:var(--exp-mono);font-size:12.5px;">${escHtml(data.publicSeed || "Community Seed Node")}</td>
+          <td class="col-left"><span class="mode-pill mode-pill--live">● Online Seed</span></td>
+          <td class="col-left"><span class="txt-green" style="font-family:var(--exp-mono);font-weight:600;">${escHtml(data.localSubver)}</span></td>
+          <td>#${fmtInt(data.height)}</td>
+          <td>0 ms</td>
+          <td>Active</td>
+          <td style="font-family:var(--exp-mono);font-size:12px;">Local Explorer Node</td>
+        </tr>`;
 
-      tbody.innerHTML = data.peers
+      const peerRows = (data.peers || [])
         .map((p) => {
           const dirBadge = p.direction === "Inbound"
             ? `<span class="miner-badge miner-badge--pool">Inbound</span>`
@@ -367,6 +374,8 @@
           `;
         })
         .join("");
+
+      tbody.innerHTML = selfRow + peerRows;
     } catch (err) {
       tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#ffb8b8;">Could not load live peers: ${escHtml(err.message)}</td></tr>`;
     }

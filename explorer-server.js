@@ -859,11 +859,16 @@ async function getPeersData() {
     };
   });
 
+  const localSubver = (netInfo.subversion || "/BriskcoinCore:2.0.2/").replace(/^\/|\/$/g, "");
+  versionCounts[localSubver] = (versionCounts[localSubver] || 0) + 1;
+
+  const isSynced = !chainInfo.initialblockdownload && (chainInfo.blocks || 0) >= (chainInfo.headers || 0) - 1;
+
   return {
     height: chainInfo.blocks || 0,
     headers: chainInfo.headers || 0,
-    synced: (chainInfo.verificationprogress || 0) > 0.999,
-    localSubver: (netInfo.subversion || "/BriskcoinCore:2.0.1/").replace(/^\/|\/$/g, ""),
+    synced: isSynced,
+    localSubver,
     protocolVersion: netInfo.protocolversion || 70016,
     totalPeers: list.length,
     inbound: inboundCount,
